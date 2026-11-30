@@ -38,6 +38,15 @@ kitty.fastest_format = "zlib"
 "kitty.storage_bytes" = "graphics.c storage limit 320 MiB (sdl-kitty note)"
 "kitty.fastest_format" = "tools/decode_bench.py: raw + zlib cheapest to take in (pixcell)"
 
+[[terminal]]
+id = "kitty-macos"
+extends = "kitty"
+match.os = ["macos"]
+kitty.inplace_replace_flicker = true
+
+[terminal.evidence]
+"kitty.inplace_replace_flicker" = "macOS OpenGL 4.1 lacks glCopyImageSubData; A/B/C/D eye test 2026-11-29 on Kitty 0.50: same-(i,p) SHM flashes, ping-pong i=1<->2 has zero flash (sdl-kitty)"
+
 # --- Ghostty ------------------------------------------------------------------------
 
 [[terminal]]
@@ -147,6 +156,7 @@ kitty.placeholders = true
 kitty.frame_edit = false
 kitty.animation = false
 kitty.shm = true
+kitty.max_escape_bytes = 1048576
 kitty.fastest_format = "png"
 iterm2.gif_animation = true
 
@@ -154,6 +164,7 @@ iterm2.gif_animation = true
 "kitty.placeholders" = "eye 2026-11-07, 3.7.7; older versions don't answer the graphics query (pixcell)"
 "kitty.frame_edit" = "eye 2026-11-07, 3.7.7: the picture stays on its first frame (pixcell)"
 "kitty.animation" = "eye 2026-11-07, 3.7.7 (pixcell)"
-"kitty.shm" = "probe and eye 2026-11-08, 3.7.7: t=s a=q OK; dvd_sprite full frames over t=s draw right (sdl-kitty)"
+"kitty.shm" = "probe and eye 2026-11-08, 3.7.7 (and 3.7.9: 0.13ms mean present): t=s a=q OK; full frames over t=s draw right (sdl-kitty)"
+"kitty.max_escape_bytes" = "sources/VT100/VT100DCSParser.m kMaxDataLength = 1024 * 1024; 2 MiB raw APC overflows and dumps base64 text on 3.7.9 (sdl-kitty 2026-11-29)"
 "kitty.fastest_format" = "tools/decode_bench.py: raw pixels slow, PNG quick (pixcell)"
 "iterm2.gif_animation" = "eye 2026-11-07, 3.7.7; source: iTermImage decodes every GIF frame, no frame limit (pixcell)"

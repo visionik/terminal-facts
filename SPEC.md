@@ -89,8 +89,10 @@ row, taking the first matching base row in file order:
 1. **XTVERSION**, when the reader asked the terminal and it answered. It's the only
    evidence that can't be inherited: a terminal started from another, or a session over
    SSH, still carries the first one's environment.
-2. **`match.env`**: variables only that terminal sets (`KITTY_WINDOW_ID`).
-3. **`match.term_program`**.
+2. **`match.term_program`**: child GUI terminals overwrite `TERM_PROGRAM` on launch,
+   whereas custom parent variables like `REX_SESSION` or `KITTY_WINDOW_ID` are often
+   inherited when one terminal launches another.
+3. **`match.env`**: variables only that terminal sets (`KITTY_WINDOW_ID`, `REX_SESSION`).
 4. **`match.term`, `match.term_substring`**.
 
 No row matched: the terminal is unknown, and every fact is unknown.
@@ -138,6 +140,7 @@ wins where two set the same fact.
 | `kitty.frame_edit_reply` | bool | Answers an `a=f` sent without `q=2`. `false`: silence isn't failure. |
 | `kitty.animation` | bool | Plays Kitty animations itself (`a=f` frames, `a=a` to run). |
 | `kitty.shm` | bool | Shared-memory transmission (`t=s`) works. |
+| `kitty.inplace_replace_flicker` | bool | Re-transmitting `t=s` SHM `a=T` onto the same `(i, p)` flashes between frames; alternate two IDs (ping-pong) instead. |
 | `kitty.max_escape_bytes` | int | Longest escape code it accepts; longer ones are dropped (and their payload may show as text). |
 | `kitty.storage_bytes` | int | Image memory it keeps before evicting images. |
 | `kitty.fastest_format` | `"zlib"`, `"png"`, `"raw"` | Frame format it takes in fastest: raw pixels with `o=z`, PNG (`f=100`), or raw pixels. |

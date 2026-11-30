@@ -52,6 +52,21 @@ def test_unknown_version_gets_the_base_row():
 def test_os_rows():
     assert identify("WezTerm 20240203", os_name="macos").get("kitty.shm") is False
     assert identify("WezTerm 20240203", os_name="linux").get("kitty.shm") is None  # unknown there
+    assert identify("kitty(0.50.0)", os_name="macos").rows == ("kitty", "kitty-macos")
+    assert identify("kitty(0.50.0)", os_name="macos").get("kitty.inplace_replace_flicker") is True
+    assert identify("kitty(0.50.0)", os_name="linux").get("kitty.inplace_replace_flicker") is None
+
+
+def test_iterm2_max_escape_bytes():
+    assert identify("iTerm2 3.7.9").get("kitty.max_escape_bytes") == 1048576
+
+
+def test_term_program_beats_inherited_parent_env():
+    """Child GUI terminals overwrite TERM_PROGRAM while inheriting parent vars like REX_SESSION."""
+    wez = identify(environ={"TERM_PROGRAM": "WezTerm", "REX_SESSION": "session:1"})
+    assert (wez.id, wez.recognised_by) == ("wezterm", "term_program")
+    it2 = identify(environ={"TERM_PROGRAM": "iTerm.app", "TERM_PROGRAM_VERSION": "3.7.9", "REX_SESSION": "session:1"})
+    assert (it2.id, it2.version, it2.recognised_by) == ("iterm2", "3.7.9", "term_program")
 
 
 def test_unknown_facts_and_terminals():
