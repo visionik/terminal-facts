@@ -138,6 +138,7 @@ wins where two set the same fact.
 | `kitty.placeholders` | bool | Draws Kitty Unicode placeholders (`U=1` virtual placements, U+10EEEE cells). |
 | `kitty.frame_edit` | bool | An in-place frame edit (`a=f` with `r=`) shows on screen. |
 | `kitty.frame_edit_reply` | bool | Answers an `a=f` sent without `q=2`. `false`: silence isn't failure. |
+| `kitty.frame_edit_zlib` | bool | An in-place frame edit (`a=f`) with `o=z` zlib compression draws properly (single and multi-chunk). |
 | `kitty.animation` | bool | Plays Kitty animations itself (`a=f` frames, `a=a` to run). |
 | `kitty.shm` | bool | Shared-memory transmission (`t=s`) works. |
 | `kitty.inplace_replace_flicker` | bool | Re-transmitting `t=s` SHM `a=T` onto the same `(i, p)` flashes between frames; alternate two IDs (ping-pong) instead. |

@@ -31,6 +31,7 @@ A fact that isn't listed is unknown: probe the terminal, or use your own default
 | `kitty.placeholders` | yes | yes | yes | yes | yes | **no** | **no** | yes |
 | `kitty.frame_edit` | yes | yes | yes | **no** | yes | **no** | **no** | **no** |
 | `kitty.frame_edit_reply` | yes | yes | ? | ? | **no** | ? | ? | ? |
+| `kitty.frame_edit_zlib` | yes | yes | yes | **no** | yes | ? | ? | ? |
 | `kitty.animation` | yes | yes | yes | **no** | yes | **no** | **no** | **no** |
 | `kitty.shm` | yes | yes | yes | yes | **no** | ? | **no** | yes |
 | `kitty.inplace_replace_flicker` | ? | yes | ? | ? | ? | ? | ? | ? |
