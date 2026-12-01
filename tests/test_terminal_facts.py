@@ -42,6 +42,20 @@ def test_ghostty_before_1_4_lacks_frame_edits():
     assert dev.rows == ("ghostty",) and dev.get("kitty.frame_edit") is True  # 1.3.2-main > 1.3.1
     assert new.get("kitty.frame_edit") is True
     assert old.get("kitty.placeholders") is True  # the rest from the base row
+    assert old.get("kitty.z_index_patches") is True
+    assert identify("ghostty 1.1.3").get("kitty.z_index_patches") is False
+    assert new.get("kitty.temp_file") is True
+    assert new.get("kitty.deletes_before_replace") is True
+
+
+def test_kitty_transient_images_and_temp_file():
+    old = identify("kitty(0.47.0)")
+    cur = identify("kitty(0.48.0)")
+    assert old.rows == ("kitty", "kitty-0.47") and old.get("kitty.transient_images") is False
+    assert cur.rows == ("kitty",) and cur.get("kitty.transient_images") is True
+    assert cur.get("kitty.temp_file") is True
+    assert cur.get("kitty.z_index_patches") is True
+    assert identify("rex 0.1.0").get("kitty.z_index_patches") is True
 
 
 def test_unknown_version_gets_the_base_row():

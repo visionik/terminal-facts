@@ -141,6 +141,10 @@ wins where two set the same fact.
 | `kitty.frame_edit_zlib` | bool | An in-place frame edit (`a=f`) with `o=z` zlib compression draws properly (single and multi-chunk). |
 | `kitty.animation` | bool | Plays Kitty animations itself (`a=f` frames, `a=a` to run). |
 | `kitty.shm` | bool | Shared-memory transmission (`t=s`) works. |
+| `kitty.temp_file` | bool | Auto-unlinked temporary-file transmission (`t=t`, filename containing `tty-graphics-protocol`) works. |
+| `kitty.transient_images` | bool | Supports the `N=1` transient image flag (image freed as soon as unplaced/replaced). |
+| `kitty.z_index_patches` | bool | Draws stacked `a=T` placements ordered by `z=` cleanly over a base image. |
+| `kitty.deletes_before_replace` | bool | Re-transmitting a new image onto the same `i=` requires deleting the prior placement/image first. |
 | `kitty.inplace_replace_flicker` | bool | Re-transmitting `t=s` SHM `a=T` onto the same `(i, p)` flashes between frames; alternate two IDs (ping-pong) instead. |
 | `kitty.max_escape_bytes` | int | Longest escape code it accepts; longer ones are dropped (and their payload may show as text). |
 | `kitty.storage_bytes` | int | Image memory it keeps before evicting images. |
