@@ -303,12 +303,94 @@ def resolved_facts(rows: list[Row], row_id: str) -> dict[str, Any]:
     return facts
 
 
-if __name__ == "__main__":
-    if sys.argv[1:2] == ["check"]:
+def _cli(argv: list[str]) -> int:
+    import json
+
+    if not argv:
+        sys.stderr.write("usage: python terminal_facts.py {check|list|lookup} [options]\n")
+        return 2
+    cmd = argv[0]
+    rest = argv[1:]
+    json_out = "--json" in rest
+    rest = [a for a in rest if a != "--json"]
+
+    if cmd == "check":
         try:
-            rows = load(sys.argv[2] if len(sys.argv) > 2 else None)
+            rows = load(rest[0] if rest else None)
         except (FactsError, OSError) as error:
-            sys.exit(f"terminals.toml: {error}")
-        print(f"ok: {len(rows)} rows, {sum(len(row.facts) for row in rows)} facts")
-    else:
-        sys.exit("usage: python terminal_facts.py check [terminals.toml]")
+            if json_out:
+                print(json.dumps({"ok": False, "error": str(error)}))
+            else:
+                sys.stderr.write(f"terminals.toml: {error}\n")
+            return 1
+        n_facts = sum(len(row.facts) for row in rows)
+        if json_out:
+            print(json.dumps({"ok": True, "rows": len(rows), "facts": n_facts}, separators=(",", ":")))
+        else:
+            print(f"ok: {len(rows)} rows, {n_facts} facts")
+        return 0
+
+    if cmd == "list":
+        rows = load(rest[0] if rest else None)
+        payload = [
+            {"id": r.id, "name": r.name, "extends": r.extends, "facts": resolved_facts(rows, r.id)}
+            for r in rows
+        ]
+        if json_out:
+            print(json.dumps({"ok": True, "terminals": payload}, separators=(",", ":")))
+        else:
+            for item in payload:
+                ext = f" (extends {item['extends']})" if item["extends"] else ""
+                print(f"{item['id']:<16} {item['name']}{ext} — {len(item['facts'])} facts")
+        return 0
+
+    if cmd == "lookup":
+        xtversion = ""
+        os_name: str | None = None
+        path: str | None = None
+        i = 0
+        while i < len(rest):
+            if rest[i] == "--xtversion" and i + 1 < len(rest):
+                xtversion = rest[i + 1]
+                i += 2
+            elif rest[i] == "--os" and i + 1 < len(rest):
+                os_name = rest[i + 1]
+                i += 2
+            elif rest[i] == "--file" and i + 1 < len(rest):
+                path = rest[i + 1]
+                i += 2
+            else:
+                sys.stderr.write(f"unknown lookup option: {rest[i]}\n")
+                return 2
+        rows = load(path)
+        found = identify(rows, xtversion=xtversion, environ=os.environ, os_name=os_name)
+        if found is None:
+            if json_out:
+                print(json.dumps({"ok": False, "matched": False}))
+            else:
+                sys.stderr.write("no matching terminal row\n")
+            return 1
+        out = {
+            "ok": True,
+            "matched": True,
+            "id": found.id,
+            "name": found.name,
+            "version": found.version,
+            "recognised_by": found.recognised_by,
+            "rows": list(found.rows),
+            "facts": found.facts,
+        }
+        if json_out:
+            print(json.dumps(out, separators=(",", ":")))
+        else:
+            print(f"{found.name} ({found.id} {found.version}) via {found.recognised_by} rows={list(found.rows)}")
+            for k, v in sorted(found.facts.items()):
+                print(f"  {k} = {v}")
+        return 0
+
+    sys.stderr.write("usage: python terminal_facts.py {check|list|lookup} [--json]\n")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli(sys.argv[1:]))
