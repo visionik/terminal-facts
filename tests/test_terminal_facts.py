@@ -197,3 +197,26 @@ kitty.shm = false
     assert found.rows == ("t", "t-old", "t-old-mac")
     assert found.facts == {"kitty.shm": False, "kitty.frame_edit": False}
     assert tf.identify(rows, xtversion="t 3.0", environ={}, os_name="macos").rows == ("t",)
+
+
+def test_cli_json_check_list_and_lookup() -> None:
+    import json
+    import subprocess
+    import sys
+
+    script = str(Path(tf.__file__))
+    chk = json.loads(subprocess.check_output([sys.executable, script, "check", "--json"], text=True))
+    assert chk["ok"] is True and chk["rows"] >= 10 and chk["facts"] >= 50
+
+    lst = json.loads(subprocess.check_output([sys.executable, script, "list", "--json"], text=True))
+    assert lst["ok"] is True and any(t["id"] == "rex" for t in lst["terminals"])
+
+    lk = json.loads(
+        subprocess.check_output(
+            [sys.executable, script, "lookup", "--xtversion", "ghostty 1.3.1", "--os", "macos", "--json"],
+            text=True,
+        )
+    )
+    assert lk["ok"] is True and lk["id"] == "ghostty" and "ghostty-1.3" in lk["rows"]
+    assert lk["facts"]["kitty.frame_edit"] is False
+    assert lk["facts"]["kitty.z_index_patches"] is True
